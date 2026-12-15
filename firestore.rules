@@ -1,0 +1,315 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything not explicitly matched
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isNonEmptyStr(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isNumRange(val, minVal, maxVal) {
+      return (val is int || val is float) && val >= minVal && val <= maxVal;
+    }
+
+    function isValidShopSettings(data) {
+      return data.keys().hasAll([
+          'shopName', 'tagline', 'logoUrl', 'announcementText', 'heroTitle',
+          'heroSubtitle', 'heroImageUrl', 'heroCtaText', 'bkashNumber',
+          'bkashAccountType', 'nagadNumber', 'rocketNumber', 'paymentInstruction',
+          'autoRedirectToDrive', 'supportPhone', 'supportEmail', 'address',
+          'facebookUrl', 'whatsappNumber', 'promoCouponCode', 'promoCouponDiscount',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'shopName', 'tagline', 'logoUrl', 'announcementText', 'heroTitle',
+          'heroSubtitle', 'heroImageUrl', 'heroCtaText', 'bkashNumber',
+          'bkashAccountType', 'nagadNumber', 'rocketNumber', 'paymentInstruction',
+          'autoRedirectToDrive', 'supportPhone', 'supportEmail', 'address',
+          'facebookUrl', 'whatsappNumber', 'promoCouponCode', 'promoCouponDiscount',
+          'adminPasswordEnabled', 'adminPasswordHash', 'updatedAt'
+        ])
+        && isNonEmptyStr(data.shopName, 120)
+        && isStr(data.tagline, 200)
+        && isStr(data.logoUrl, 150000)
+        && isStr(data.announcementText, 240)
+        && isStr(data.heroTitle, 160)
+        && isStr(data.heroSubtitle, 320)
+        && isStr(data.heroImageUrl, 220000)
+        && isStr(data.heroCtaText, 60)
+        && isStr(data.bkashNumber, 30)
+        && isStr(data.bkashAccountType, 60)
+        && isStr(data.nagadNumber, 30)
+        && isStr(data.rocketNumber, 30)
+        && isStr(data.paymentInstruction, 800)
+        && data.autoRedirectToDrive is bool
+        && isStr(data.supportPhone, 40)
+        && isStr(data.supportEmail, 120)
+        && isStr(data.address, 240)
+        && isStr(data.facebookUrl, 300)
+        && isStr(data.whatsappNumber, 40)
+        && isStr(data.promoCouponCode, 40)
+        && isNumRange(data.promoCouponDiscount, 0, 95)
+        && (!('adminPasswordEnabled' in data) || data.adminPasswordEnabled is bool)
+        && (!('adminPasswordHash' in data) || isStr(data.adminPasswordHash, 128))
+        && isNonEmptyStr(data.updatedAt, 40);
+    }
+
+    function isValidBook(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'author', 'publisher', 'category', 'coverUrl',
+          'coverTheme', 'regularPrice', 'salePrice', 'rating', 'reviewCount',
+          'pages', 'format', 'fileSize', 'language', 'description',
+          'samplePreview', 'driveLink', 'isBestseller', 'isFeatured',
+          'isNewRelease', 'isFree', 'salesCount', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'author', 'authorId', 'publisher', 'publisherId',
+          'category', 'productType', 'sku', 'affiliateUrl', 'affiliateLabel',
+          'deliveryCharge', 'coverUrl', 'coverTheme', 'regularPrice', 'salePrice',
+          'rating', 'reviewCount', 'pages', 'format', 'fileSize', 'language',
+          'description', 'samplePreview', 'driveLink', 'isBestseller',
+          'isFeatured', 'isNewRelease', 'isFree', 'salesCount', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.title, 200)
+        && isNonEmptyStr(data.author, 120)
+        && (!('authorId' in data) || isStr(data.authorId, 128))
+        && isStr(data.publisher, 120)
+        && (!('publisherId' in data) || isStr(data.publisherId, 128))
+        && isNonEmptyStr(data.category, 80)
+        && (!('productType' in data) || data.productType in ['ebook', 'physical', 'affiliate'])
+        && (!('sku' in data) || isStr(data.sku, 80))
+        && (!('affiliateUrl' in data) || isStr(data.affiliateUrl, 1000))
+        && (!('affiliateLabel' in data) || isStr(data.affiliateLabel, 80))
+        && (!('deliveryCharge' in data) || isNumRange(data.deliveryCharge, 0, 50000))
+        && isStr(data.coverUrl, 200000)
+        && isStr(data.coverTheme, 40)
+        && isNumRange(data.regularPrice, 0, 500000)
+        && isNumRange(data.salePrice, 0, 500000)
+        && isNumRange(data.rating, 0, 5)
+        && isNumRange(data.reviewCount, 0, 1000000)
+        && isNumRange(data.pages, 0, 10000)
+        && isStr(data.format, 40)
+        && isStr(data.fileSize, 30)
+        && isStr(data.language, 40)
+        && isStr(data.description, 2500)
+        && isStr(data.samplePreview, 4000)
+        && isStr(data.driveLink, 1000)
+        && data.isBestseller is bool
+        && data.isFeatured is bool
+        && data.isNewRelease is bool
+        && data.isFree is bool
+        && isNumRange(data.salesCount, 0, 10000000)
+        && isNonEmptyStr(data.createdAt, 40);
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'id', 'orderNumber', 'customerName', 'customerPhone', 'paymentMethod',
+          'senderNumber', 'transactionId', 'items', 'subtotal', 'discount',
+          'couponCode', 'totalAmount', 'status', 'note', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'orderNumber', 'customerName', 'customerPhone', 'shippingAddress',
+          'paymentMethod', 'senderNumber', 'transactionId', 'items', 'subtotal',
+          'deliveryCharge', 'discount', 'couponCode', 'totalAmount', 'status',
+          'note', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.orderNumber, 40)
+        && isNonEmptyStr(data.customerName, 120)
+        && isStr(data.customerPhone, 30)
+        && (!('shippingAddress' in data) || isStr(data.shippingAddress, 400))
+        && data.paymentMethod in ['bkash', 'nagad', 'rocket', 'cod', 'free']
+        && isStr(data.senderNumber, 30)
+        && isNonEmptyStr(data.transactionId, 80)
+        && data.items is list
+        && data.items.size() >= 1
+        && data.items.size() <= 30
+        && data.items[0] is map
+        && isNumRange(data.subtotal, 0, 5000000)
+        && (!('deliveryCharge' in data) || isNumRange(data.deliveryCharge, 0, 50000))
+        && isNumRange(data.discount, 0, 5000000)
+        && isStr(data.couponCode, 40)
+        && isNumRange(data.totalAmount, 0, 5000000)
+        && data.status in ['pending', 'verified', 'processing', 'shipped', 'delivered', 'rejected']
+        && isStr(data.note, 300)
+        && isNonEmptyStr(data.createdAt, 40);
+    }
+
+    function isValidBanner(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'subtitle', 'imageUrl', 'ctaText', 'targetCategory',
+          'active', 'order'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'subtitle', 'imageUrl', 'ctaText', 'targetCategory',
+          'active', 'order'
+        ])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.title, 160)
+        && isStr(data.subtitle, 260)
+        && isStr(data.imageUrl, 200000)
+        && isStr(data.ctaText, 60)
+        && isStr(data.targetCategory, 80)
+        && data.active is bool
+        && isNumRange(data.order, 0, 1000);
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+          'id', 'bookId', 'reviewerName', 'rating', 'comment', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'bookId', 'reviewerName', 'rating', 'comment', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.bookId)
+        && isNonEmptyStr(data.reviewerName, 100)
+        && isNumRange(data.rating, 1, 5)
+        && isNonEmptyStr(data.comment, 1000)
+        && isNonEmptyStr(data.createdAt, 40);
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['id', 'name', 'description', 'order'])
+        && data.keys().hasOnly(['id', 'name', 'description', 'order'])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.name, 80)
+        && isStr(data.description, 200)
+        && isNumRange(data.order, 0, 1000);
+    }
+
+    function isValidAuthor(data) {
+      return data.keys().hasAll(['id', 'name', 'bio', 'photoUrl'])
+        && data.keys().hasOnly(['id', 'name', 'bio', 'photoUrl', 'tagline', 'facebookUrl', 'youtubeUrl'])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.name, 120)
+        && isStr(data.bio, 2000)
+        && isStr(data.photoUrl, 150000)
+        && (!('tagline' in data) || isStr(data.tagline, 160))
+        && (!('facebookUrl' in data) || isStr(data.facebookUrl, 300))
+        && (!('youtubeUrl' in data) || isStr(data.youtubeUrl, 300));
+    }
+
+    function isValidPublisher(data) {
+      return data.keys().hasAll(['id', 'name', 'description', 'logoUrl', 'type'])
+        && data.keys().hasOnly(['id', 'name', 'description', 'logoUrl', 'type', 'facebookUrl', 'youtubeUrl', 'websiteUrl'])
+        && isValidId(data.id)
+        && isNonEmptyStr(data.name, 120)
+        && isStr(data.description, 2000)
+        && isStr(data.logoUrl, 150000)
+        && data.type in ['publisher', 'company']
+        && (!('facebookUrl' in data) || isStr(data.facebookUrl, 300))
+        && (!('youtubeUrl' in data) || isStr(data.youtubeUrl, 300))
+        && (!('websiteUrl' in data) || isStr(data.websiteUrl, 300));
+    }
+
+    function isValidSeedMeta(data) {
+      return data.keys().hasAll(['initialized', 'createdAt'])
+        && data.keys().hasOnly(['initialized', 'createdAt'])
+        && data.initialized is bool
+        && isNonEmptyStr(data.createdAt, 40);
+    }
+
+    // Passwordless storefront & optional password-locked admin as explicitly requested.
+    // Every collection enforces strict schema keys, ID patterns, payload sizes,
+    // and bounded list query limits.
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'shop';
+      allow create, update: if isValidId(settingId) && settingId == 'shop' && isValidShopSettings(incoming());
+      allow delete: if false;
+    }
+
+    match /books/{bookId} {
+      allow get: if isValidId(bookId);
+      allow list: if request.query.limit <= 100;
+      allow create: if isValidId(bookId) && isValidBook(incoming()) && incoming().id == bookId;
+      allow update: if isValidId(bookId) && isValidBook(incoming()) && incoming().id == existing().id && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(bookId);
+    }
+
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId);
+      allow list: if request.query.limit <= 200;
+      allow create: if isValidId(orderId) && isValidOrder(incoming()) && incoming().id == orderId;
+      allow update: if isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'note']);
+      allow delete: if isValidId(orderId);
+    }
+
+    match /banners/{bannerId} {
+      allow get: if isValidId(bannerId);
+      allow list: if request.query.limit <= 50;
+      allow create: if isValidId(bannerId) && isValidBanner(incoming()) && incoming().id == bannerId;
+      allow update: if isValidId(bannerId) && isValidBanner(incoming()) && incoming().id == existing().id;
+      allow delete: if isValidId(bannerId);
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if request.query.limit <= 200;
+      allow create: if isValidId(reviewId) && isValidReview(incoming()) && incoming().id == reviewId;
+      allow update: if false;
+      allow delete: if isValidId(reviewId);
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if request.query.limit <= 50;
+      allow create: if isValidId(categoryId) && isValidCategory(incoming()) && incoming().id == categoryId;
+      allow update: if isValidId(categoryId) && isValidCategory(incoming()) && incoming().id == existing().id;
+      allow delete: if isValidId(categoryId);
+    }
+
+    match /authors/{authorId} {
+      allow get: if isValidId(authorId);
+      allow list: if request.query.limit <= 50;
+      allow create: if isValidId(authorId) && isValidAuthor(incoming()) && incoming().id == authorId;
+      allow update: if isValidId(authorId) && isValidAuthor(incoming()) && incoming().id == existing().id;
+      allow delete: if isValidId(authorId);
+    }
+
+    match /publishers/{publisherId} {
+      allow get: if isValidId(publisherId);
+      allow list: if request.query.limit <= 50;
+      allow create: if isValidId(publisherId) && isValidPublisher(incoming()) && incoming().id == publisherId;
+      allow update: if isValidId(publisherId) && isValidPublisher(incoming()) && incoming().id == existing().id;
+      allow delete: if isValidId(publisherId);
+    }
+
+    match /meta/{metaId} {
+      allow get: if isValidId(metaId) && metaId == 'seed';
+      allow create, update: if isValidId(metaId) && metaId == 'seed' && isValidSeedMeta(incoming());
+      allow delete: if false;
+    }
+
+    match /test/connection {
+      allow get: if true;
+      allow write: if false;
+    }
+  }
+}

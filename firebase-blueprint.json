@@ -1,0 +1,294 @@
+{
+  "entities": {
+    "ShopSettings": {
+      "title": "ShopSettings",
+      "description": "Global customizable settings for the Bangladeshi multi-product and eBook storefront, logo, hero banner, bKash/Nagad/Rocket numbers, and contact info.",
+      "type": "object",
+      "properties": {
+        "shopName": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "logoUrl": { "type": "string", "maxLength": 150000 },
+        "announcementText": { "type": "string", "maxLength": 240 },
+        "heroTitle": { "type": "string", "maxLength": 160 },
+        "heroSubtitle": { "type": "string", "maxLength": 320 },
+        "heroImageUrl": { "type": "string", "maxLength": 220000 },
+        "heroCtaText": { "type": "string", "maxLength": 60 },
+        "bkashNumber": { "type": "string", "maxLength": 30 },
+        "bkashAccountType": { "type": "string", "maxLength": 60 },
+        "nagadNumber": { "type": "string", "maxLength": 30 },
+        "rocketNumber": { "type": "string", "maxLength": 30 },
+        "paymentInstruction": { "type": "string", "maxLength": 800 },
+        "autoRedirectToDrive": { "type": "boolean" },
+        "supportPhone": { "type": "string", "maxLength": 40 },
+        "supportEmail": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 240 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "promoCouponCode": { "type": "string", "maxLength": 40 },
+        "promoCouponDiscount": { "type": "number" },
+        "adminPasswordEnabled": { "type": "boolean" },
+        "adminPasswordHash": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": [
+        "shopName",
+        "tagline",
+        "logoUrl",
+        "announcementText",
+        "heroTitle",
+        "heroSubtitle",
+        "heroImageUrl",
+        "heroCtaText",
+        "bkashNumber",
+        "bkashAccountType",
+        "nagadNumber",
+        "rocketNumber",
+        "paymentInstruction",
+        "autoRedirectToDrive",
+        "supportPhone",
+        "supportEmail",
+        "address",
+        "facebookUrl",
+        "whatsappNumber",
+        "promoCouponCode",
+        "promoCouponDiscount",
+        "updatedAt"
+      ]
+    },
+    "Book": {
+      "title": "Book",
+      "description": "A catalog item supporting eBooks, physical products (gadgets, apparel, etc.), and optional external affiliate products (e.g. Daraz).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "author": { "type": "string", "maxLength": 120 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "publisher": { "type": "string", "maxLength": 120 },
+        "publisherId": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "maxLength": 80 },
+        "productType": { "type": "string", "enum": ["ebook", "physical", "affiliate"] },
+        "sku": { "type": "string", "maxLength": 80 },
+        "affiliateUrl": { "type": "string", "maxLength": 1000 },
+        "affiliateLabel": { "type": "string", "maxLength": 80 },
+        "deliveryCharge": { "type": "number" },
+        "coverUrl": { "type": "string", "maxLength": 200000 },
+        "coverTheme": { "type": "string", "maxLength": 40 },
+        "regularPrice": { "type": "number" },
+        "salePrice": { "type": "number" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "pages": { "type": "number" },
+        "format": { "type": "string", "maxLength": 40 },
+        "fileSize": { "type": "string", "maxLength": 30 },
+        "language": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 2500 },
+        "samplePreview": { "type": "string", "maxLength": 4000 },
+        "driveLink": { "type": "string", "maxLength": 1000 },
+        "isBestseller": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "isNewRelease": { "type": "boolean" },
+        "isFree": { "type": "boolean" },
+        "salesCount": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": [
+        "id",
+        "title",
+        "author",
+        "publisher",
+        "category",
+        "coverUrl",
+        "coverTheme",
+        "regularPrice",
+        "salePrice",
+        "rating",
+        "reviewCount",
+        "pages",
+        "format",
+        "fileSize",
+        "language",
+        "description",
+        "samplePreview",
+        "driveLink",
+        "isBestseller",
+        "isFeatured",
+        "isNewRelease",
+        "isFree",
+        "salesCount",
+        "createdAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "A customer order with barcode number, optional phone and shipping address, bKash/Nagad/Rocket/COD payment details, and live status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerPhone": { "type": "string", "maxLength": 30 },
+        "shippingAddress": { "type": "string", "maxLength": 400 },
+        "paymentMethod": { "type": "string", "enum": ["bkash", "nagad", "rocket", "cod", "free"] },
+        "senderNumber": { "type": "string", "maxLength": 30 },
+        "transactionId": { "type": "string", "maxLength": 80 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "deliveryCharge": { "type": "number" },
+        "discount": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 40 },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "verified", "processing", "shipped", "delivered", "rejected"] },
+        "note": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": [
+        "id",
+        "orderNumber",
+        "customerName",
+        "customerPhone",
+        "paymentMethod",
+        "senderNumber",
+        "transactionId",
+        "items",
+        "subtotal",
+        "discount",
+        "couponCode",
+        "totalAmount",
+        "status",
+        "note",
+        "createdAt"
+      ]
+    },
+    "PromoBanner": {
+      "title": "PromoBanner",
+      "description": "Customizable promotional banner/campaign slides managed in the Admin Panel.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "subtitle": { "type": "string", "maxLength": 260 },
+        "imageUrl": { "type": "string", "maxLength": 200000 },
+        "ctaText": { "type": "string", "maxLength": 60 },
+        "targetCategory": { "type": "string", "maxLength": 80 },
+        "active": { "type": "boolean" },
+        "order": { "type": "number" }
+      },
+      "required": [
+        "id",
+        "title",
+        "subtitle",
+        "imageUrl",
+        "ctaText",
+        "targetCategory",
+        "active",
+        "order"
+      ]
+    },
+    "BookReview": {
+      "title": "BookReview",
+      "description": "Customer review and star rating for a product or eBook.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "bookId": { "type": "string", "maxLength": 128 },
+        "reviewerName": { "type": "string", "maxLength": 100 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "bookId", "reviewerName", "rating", "comment", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Product and book category managed in Admin Panel.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 200 },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "name", "description", "order"]
+    },
+    "Author": {
+      "title": "Author",
+      "description": "Author profile with photo, biography, and optional Facebook/YouTube links.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "bio": { "type": "string", "maxLength": 2000 },
+        "photoUrl": { "type": "string", "maxLength": 150000 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "youtubeUrl": { "type": "string", "maxLength": 300 }
+      },
+      "required": ["id", "name", "bio", "photoUrl"]
+    },
+    "Publisher": {
+      "title": "Publisher",
+      "description": "Publisher, brand, or company profile with logo, description, and optional social links.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "logoUrl": { "type": "string", "maxLength": 150000 },
+        "type": { "type": "string", "enum": ["publisher", "company"] },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "youtubeUrl": { "type": "string", "maxLength": 300 },
+        "websiteUrl": { "type": "string", "maxLength": 300 }
+      },
+      "required": ["id", "name", "description", "logoUrl", "type"]
+    },
+    "SeedMeta": {
+      "title": "SeedMeta",
+      "description": "Sentinel flag indicating whether the initial sample store catalog has been initialized.",
+      "type": "object",
+      "properties": {
+        "initialized": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["initialized", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/ShopSettings" },
+      "description": "Shop configuration document (document ID: shop)."
+    },
+    "/books/{bookId}": {
+      "schema": { "$ref": "#/entities/Book" },
+      "description": "All eBooks, physical products, and affiliate items in the store catalog."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders with barcode numbers and payment/tracking details."
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/PromoBanner" },
+      "description": "Promotional campaign banners."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/BookReview" },
+      "description": "Customer reviews for products and books."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Storefront product categories."
+    },
+    "/authors/{authorId}": {
+      "schema": { "$ref": "#/entities/Author" },
+      "description": "Author profiles with optional social and video links."
+    },
+    "/publishers/{publisherId}": {
+      "schema": { "$ref": "#/entities/Publisher" },
+      "description": "Publisher, brand, and company profiles."
+    },
+    "/meta/{metaId}": {
+      "schema": { "$ref": "#/entities/SeedMeta" },
+      "description": "Initialization sentinel document."
+    }
+  }
+}
